@@ -1,0 +1,32 @@
+{
+  "updated_at": "2025-06-01",
+  "data": [
+    {
+      "kode": "BBCA",
+      "nama": "Bank Central Asia",
+      "harga": 9500,
+      "dividen": 270,
+      "cum": "2025-03-20",
+      "ex": "2025-03-21",
+      "pay": "2025-04-05"
+    },
+    {
+      "kode": "TLKM",
+      "nama": "Telkom Indonesia",
+      "harga": 3900,
+      "dividen": 168,
+      "cum": "2025-05-10",
+      "ex": "2025-05-11",
+      "pay": "2025-05-30"
+    },
+    {
+      "kode": "ASII",
+      "nama": "Astra International",
+      "harga": 5600,
+      "dividen": 214,
+      "cum": "2025-04-15",
+      "ex": "2025-04-16",
+      "pay": "2025-05-02"
+    }
+  ]
+}

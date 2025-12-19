@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalender Dividen IHSG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#16a34a">
+</head>
+<body class="bg-gray-100 text-gray-900">
+<header class="bg-white shadow p-4 text-center font-semibold text-lg">
+  Kalender Dividen IHSG
+</header>
+
+<main class="p-4 max-w-5xl mx-auto">
+  <div class="flex flex-col md:flex-row gap-2 mb-4">
+    <input id="search" placeholder="Cari emiten (BBCA, TLKM)"
+      class="border p-2 rounded w-full md:w-1/3" />
+    <button id="showFav" class="border p-2 rounded bg-white">⭐ Favorit</button>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full bg-white rounded shadow">
+      <thead class="bg-gray-200 text-sm">
+        <tr>
+          <th class="p-2 text-left">Emiten</th>
+          <th class="p-2">Cum</th>
+          <th class="p-2">Ex</th>
+          <th class="p-2">Bayar</th>
+          <th class="p-2 text-right">Dividen</th>
+          <th class="p-2 text-right">Yield</th>
+          <th class="p-2 text-center">Fav</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <p class="text-xs text-gray-500 mt-4">
+    Disclaimer: Bukan rekomendasi investasi. Sumber data: keterbukaan emiten & BEI.
+  </p>
+</main>
+
+<script>
+const rows = document.getElementById('rows');
+const search = document.getElementById('search');
+const showFav = document.getElementById('showFav');
+let onlyFav = false;
+
+function getFav(){ return JSON.parse(localStorage.getItem('fav')||'[]'); }
+function setFav(f){ localStorage.setItem('fav', JSON.stringify(f)); }
+
+fetch('dividen.json').then(r=>r.json()).then(j=>{
+  const data = j.data.map(d=>({...d, yield: ((d.dividen/d.harga)*100).toFixed(2)}));
+  function render(){
+    rows.innerHTML='';
+    const q = search.value.toUpperCase();
+    const fav = getFav();
+    data.filter(d=> d.kode.includes(q) && (!onlyFav || fav.includes(d.kode)))
+      .forEach(d=>{
+        const tr=document.createElement('tr');
+        const isFav=fav.includes(d.kode);
+        tr.innerHTML=`
+          <td class="p-2">${d.kode}</td>
+          <td class="p-2 text-center">${d.cum}</td>
+          <td class="p-2 text-center">${d.ex}</td>
+          <td class="p-2 text-center">${d.pay}</td>
+          <td class="p-2 text-right font-semibold">${d.dividen}</td>
+          <td class="p-2 text-right">${d.yield}%</td>
+          <td class="p-2 text-center">
+            <button data-k="${d.kode}" class="fav">${isFav?'⭐':'☆'}</button>
+          </td>`;
+        rows.appendChild(tr);
+      });
+    document.querySelectorAll('.fav').forEach(b=>{
+      b.onclick=()=>{
+        const k=b.dataset.k; const f=getFav();
+        setFav(f.includes(k)? f.filter(x=>x!==k): [...f,k]); render();
+      }
+    })
+  }
+  search.oninput=render;
+  showFav.onclick=()=>{ onlyFav=!onlyFav; showFav.classList.toggle('bg-green-100'); render(); }
+  render();
+});
+</script>
+</body>
+</html>
